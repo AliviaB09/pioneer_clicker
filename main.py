@@ -1,6 +1,6 @@
-# Pioneer Clicker, Step 4: Buy an Upgrade
+# Pioneer Clicker, Step 5: Prices That Grow (the Finished Game)
 # Replace EVERYTHING in main.py with this whole program.
-# Lines ending in NEW or CHANGED are different from Step 3.
+# Lines ending in NEW or CHANGED are different from Step 4.
 
 import os
 import pygame
@@ -17,21 +17,27 @@ pygame.display.set_caption("Pioneer Clicker")  # Text shown in the window's titl
 font = pygame.font.Font(None, 48)              # Default font, size 48
 clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
-# Load Pete's picture and the Store logo (the upgrade button).
-# Pete's file is 535 x 466 pixels, too big for the window, so we shrink it.
-click_img = pygame.image.load("pete.png")
-logo_img = pygame.image.load("Store.png")                       # NEW
-click_img = pygame.transform.scale(click_img, (300, 261))
+# Load the main clickable cat, the Store logo, and the cat sound.
+cat_img = pygame.transform.scale(pygame.image.load("cat.jpg"), (200, 200))
+
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
-logo_rect = logo_img.get_rect(topleft=(180, 540))     # NEW: logo sits below the text
+click_rect = cat_img.get_rect(center=(300, 150))
 
+
+cat_sound = pygame.mixer.Sound("cat.mp3")
+cat_sound.set_volume(0.7)
+
+pygame.mixer.music.load("music.mp3")
+pygame.mixer.music.set_volume(0.4)
+pygame.mixer.music.play(-1)  # Loop the music indefinitely
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
 ppc = 1       # Points Per Click, how much each click is worth
-cost = 100    # How much the next upgrade costs                     # NEW
+cost = 100    # How much the next upgrade costs
+upgrade_text = font.render(f"Upgrade: {cost}", True, (0, 0, 0))
+upgrade_rect = upgrade_text.get_rect(topleft=(200, 460))
 
 # === MAIN GAME LOOP ===
 # This loop runs over and over until the player closes the window.
@@ -45,31 +51,33 @@ while running:
             running = False                  # Player clicked the X to close the window
 
         if event.type == pygame.MOUSEBUTTONDOWN:
-            # Did the player click on Pete?
-            # collidepoint checks if the mouse position is inside the rect.
+            # Did the player click on the cat?
             if click_rect.collidepoint(event.pos):
                 score = score + ppc          # Reward the player with ppc points
+                cat_sound.play()              # Play the cat sound
 
-            # Did the player click on the logo AND have enough score to afford it?
-            if logo_rect.collidepoint(event.pos) and score >= cost:   # NEW
-                score = score - cost         # NEW: pay the cost
-                ppc = ppc + 1                # NEW: each click is now worth one more point
+            # Did the player click on the Upgrade text and have enough score?
+            if upgrade_rect.collidepoint(event.pos) and score >= cost:
+                score = score - cost         # Pay the cost
+                ppc = ppc + 1                # Each click is now worth one more point
+                cost = int(cost * 1.5)       # The next upgrade costs 50 percent more
 
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
     screen.fill((255, 255, 255))             # White. Colors are (Red, Green, Blue).
 
     # blit means "paste this image onto the screen at this position".
-    screen.blit(click_img, click_rect)
+    screen.blit(cat_img, click_rect)
 
     # font.render turns a string into a text image. Then we blit it onto the screen.
     # The True means "smooth the edges". (0, 0, 0) is black.
     screen.blit(font.render(f"Score: {score}", True, (0, 0, 0)), (200, 360))
     screen.blit(font.render(f"PPC: {ppc}", True, (0, 0, 0)), (200, 410))
-    screen.blit(font.render(f"Upgrade: {cost}", True, (0, 0, 0)), (200, 460))   # NEW
 
-    # The Store logo is the upgrade button.
-    screen.blit(logo_img, logo_rect)                                 # NEW
+    # Update the upgrade text and rect position
+    upgrade_text = font.render(f"Upgrade: {cost}", True, (0, 0, 0))
+    upgrade_rect = upgrade_text.get_rect(topleft=(200, 460))
+    screen.blit(upgrade_text, upgrade_rect)
 
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
@@ -81,4 +89,4 @@ while running:
 # When the loop ends, shut PyGame down cleanly.
 pygame.quit()
 
-# ----- end of Step 4 -----
+# ----- end of Step 5 -----
